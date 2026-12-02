@@ -31,8 +31,9 @@ node drift ──adopt (diff + confirm)──▶ repo (harvest / promote / fork)
   deletes survive here.
 - `vendor/unknown/` — 16 frozen, unattributed skills (`FROZEN.md` manifest;
   pull never touches; promote via `adopt` or retire).
-- `in-house/skills/` — self-authored skills (code-walk, code-to-spec,
-  architecture-diagram, insight-diagram). Git is the version record — not in the
+- `in-house/skills/` — self-authored skills (`code-walk`, `code-to-spec`,
+  `architecture-diagram`, `insight-diagram`, `feature-dev`, `bug-fix`,
+  `wave-closeout`). Git is the version record — not in the
   lock. `depends-on:` frontmatter declares skill dependencies.
 - `agents/` — canonical subagent personas (10 egm-*.md), deployed to
   zcode/claude/antigravity (deepseek runtime-delegates — no personal dir).
@@ -95,7 +96,7 @@ hack/sync-mcps.sh status          # ... start / stop / configure
 
 ```sh
 git clone git@github.com:jerry-jibu/agents.git && cd agents
-hack/sync-skills.sh restore       # materialize 104 skills (delta guard is a
+hack/sync-skills.sh restore       # materialize 107 skills (delta guard is a
                                   # no-op on an empty node)
 hack/sync-agents.sh deploy && hack/sync-mcps.sh configure
 hack/doctor.sh                    # must exit 0

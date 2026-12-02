@@ -593,6 +593,15 @@
     },
     "insight-diagram": {
       "deployedHash": "cb80043f9754ebe50a1bc43c34c4b378454c4819"
+    },
+    "feature-dev": {
+      "deployedHash": "35887ac6b2a40c6c875d9a8de3008c6f29ad5941"
+    },
+    "bug-fix": {
+      "deployedHash": "8c9dd6160c0b761d4dc5f456c97a504746d13e5c"
+    },
+    "wave-closeout": {
+      "deployedHash": "ed152ed4aa44f6c3d073fede1e320e01150688fc"
     }
   }
 }
