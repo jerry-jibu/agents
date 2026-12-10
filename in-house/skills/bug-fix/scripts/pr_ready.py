@@ -53,13 +53,17 @@ def gh_json(args, cwd=None):
         return None, err or "gh %s printed no JSON" % " ".join(args)
 
 
-def check_checks(number, cwd=None):
+def check_checks(number, cwd=None, allow_no_checks=False):
     data, err = gh_json(["pr", "checks", number, "--json", "name,state,bucket"], cwd=cwd)
     if data is None:
+        if allow_no_checks and "no checks reported" in err.lower():
+            return True, ["no checks reported (allowed via --allow-no-checks)"]
         return False, ["cannot read checks: %s" % err]
     failing = ["%s (%s)" % (c["name"], c["state"]) for c in data if c["bucket"] in FAILING_BUCKETS]
     pending = [c["name"] for c in data if c["bucket"] == "pending"]
     if not data:
+        if allow_no_checks:
+            return True, ["no checks reported (allowed via --allow-no-checks)"]
         return False, ["no checks reported yet"]
     details = []
     if failing:
@@ -147,6 +151,7 @@ def main():
     parser = argparse.ArgumentParser(description="Mechanical gate before gh pr ready.")
     parser.add_argument("--pr", help="PR number (default: the PR of the current branch)")
     parser.add_argument("--repo", help="path inside the target git repo (default: current directory)")
+    parser.add_argument("--allow-no-checks", action="store_true", help="pass when the repo has no CI checks configured")
     args = parser.parse_args()
     cwd = args.repo or None
     target = args.pr.lstrip("#") if args.pr else None
@@ -164,7 +169,7 @@ def main():
     print("pr-ready: checking %s%s" % (pr["url"], " (still draft)" if pr.get("isDraft") else ""))
 
     results = [
-        ("checks", check_checks(target, cwd=cwd)),
+        ("checks", check_checks(target, cwd=cwd, allow_no_checks=args.allow_no_checks)),
         ("body", check_body(pr.get("body") or "")),
         ("closes", check_closes(pr.get("body") or "", cwd=cwd)),
         ("review", check_review(pr)),

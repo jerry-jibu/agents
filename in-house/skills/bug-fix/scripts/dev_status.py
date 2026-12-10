@@ -47,7 +47,10 @@ BUG_SECTIONS = (
 RECORD_RE = re.compile(r"\[(feature-dev|bug-fix) stage (\d+) done\]([^\n]*)")
 CLOSEOUT_RE = re.compile(r"\[wave-closeout done\]")
 HEADINGS_RE = re.compile(r"^#{1,4}\s+(.+?)\s*$", re.M)
-DOC_STATUS_RE = re.compile(r"(?:文档状态|\*{0,2}(?:document\s+)?status\*{0,2}\s*:?)[^\n]*", re.I)
+DOC_STATUS_RE = re.compile(
+    r"(?:文档状态|\|\s*状态\s*\||\*{0,2}(?:document\s+)?status\*{0,2}\s*:?|^状态\s*[:：])[^\n]*",
+    re.I | re.M,
+)
 ASSET_PREFIXES = ("tests/", "test/", "spec/", "e2e/", "formal/")
 ASSET_NAME_RE = re.compile(
     r"(?:^|/)(?:test_[^/]+|reg_[^/]+|[^/]+_test\.[^/.]+|[^/]+\.(?:test|spec)\.[^/.]+|[^/]+\.(?:lean|tla))$",
@@ -227,9 +230,10 @@ def recorded(records, stage):
 
 def stage6_step(ev):
     """(step, description) of the first unfinished Stage 6 step, or None when complete."""
-    if not ev["fix_prs"]:
+    active = [p for p in ev["fix_prs"] if p["state"] != "CLOSED"]
+    if not active:
         return 2, "no PR yet"
-    pr = ev["fix_prs"][0]
+    pr = active[0]
     if not pr["closeout"]:
         return "3-4", "PR #%s has no [wave-closeout done] record" % pr["number"]
     blocked = []
@@ -250,9 +254,10 @@ def stage6_step(ev):
 
 def stage_rows_feature(ev):
     rec, docs, fix = ev["records"], ev["design_docs"], ev["fix_prs"]
+    active = [p for p in fix if p["state"] != "CLOSED"]
     approved = [p for p, ok in docs if ok]
-    prs = ", ".join("PR #%s" % p["number"] for p in fix)
-    checks = "; ".join("PR #%s checks: %s" % (p["number"], p["checks"][1]) for p in fix)
+    prs = ", ".join("PR #%s" % p["number"] for p in (active or fix))
+    checks = "; ".join("PR #%s checks: %s" % (p["number"], p["checks"][1]) for p in (active or fix))
     rows = {1: (recorded(rec, 1) or "missing", "")}
     if recorded(rec, 2):
         rows[2] = (recorded(rec, 2), "")
@@ -268,7 +273,7 @@ def stage_rows_feature(ev):
     rows[5] = (recorded(rec, 5) or "missing", checks)
     sub = stage6_step(ev)
     rows[6] = ("done", prs) if sub is None else ("open", "step %s: %s" % sub)
-    merged = bool(fix) and all(p["state"] == "MERGED" for p in fix)
+    merged = bool(active) and all(p["state"] == "MERGED" for p in active)
     rows[7] = ("done" if merged and ev["issue"]["state"] == "CLOSED" else "open", "")
     return rows
 
@@ -278,17 +283,17 @@ def feature_notes(ev, current):
     unchecked = len(pr_ready.UNCHECKED_RE.findall(ev["issue"].get("body") or ""))
     if unchecked:
         notes.append("the issue DoD has %d unchecked item(s)" % unchecked)
-    fix = ev["fix_prs"]
-    if current is not None and current <= 5 and fix:
+    active = [p for p in ev["fix_prs"] if p["state"] != "CLOSED"]
+    if current is not None and current <= 5 and active:
         later = stage6_step(ev)
         notes.append(
             "artifacts already stand at stage 6 (%s) while stage %d is the first without record: "
             "post '[feature-dev stage N done] waived - <reason>' to accept the earlier stages, or redo them%s"
-            % (", ".join("PR #%s" % p["number"] for p in fix), current,
+            % (", ".join("PR #%s" % p["number"] for p in active), current,
                "; afterwards stage 6 step %s" % later[0] if later else "")
         )
     if current is not None and current <= 6:
-        for p in fix:
+        for p in active:
             if not p["draft"]:
                 notes.append("PR #%s is already marked ready" % p["number"])
     return notes
@@ -456,6 +461,8 @@ def main():
         ev.pop("issue", None)
         print(json.dumps(ev, indent=2, ensure_ascii=False, default=str))
         return 0
+    if "issue" not in ev:
+        return report(repo_root, ev, (), {}, None, None, [])
     stages = FEATURE_STAGES if flow == "feature" else BUG_STAGES
     if flow == "feature":
         rows, notes, current, sub = place_feature(ev)
