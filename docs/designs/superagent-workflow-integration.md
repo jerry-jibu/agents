@@ -3,14 +3,14 @@
 | 项 | 值 |
 |---|---|
 | Owner | agent（本 issue 的 worker） |
-| 状态 | Rev.3.1 Approved（2026-11-09；design issue #2；AC-1..8 + 1 票 dry run） |
+| 状态 | Rev.3.1 Approved（2026-11-09；design issue #2；AC-1..9 + 1 票 dry run） |
 | 日期 | 2026-11-08 |
 | 关联需求 | #1 |
 | 关联规范 | P 的 `docs/agents/feature-workflow.md`、`docs/agents/bugfix-workflow.md`、`harness/deepseek-harness/superagent-runbook.md`；V 的 `AGENTS.md`、`docs/agents/feature-workflow.md` |
 | 前序设计 | `docs/designs/superagent-egm-closed-loop.md`（Rev.1；Rev.3 取代其 §2/§3 流程段） |
 | 评审 | round-1 5 lens（39🔴）；round-2 5 lens（Rev.2 未过）；round-3 consolidated（6🔴：3 修 + 3 条件 AC-1..8） |
 
-> 本文件由设计 issue #2 的 Rev.3.1 导出。批准：飞书 message `fae4a4868e85b24821de688dc3b1ff96`（2026-11-09T00:53:00Z）；AC-1..8 见 §15。
+> 本文件由设计 issue #2 的 Rev.3.1 导出。批准：飞书 message `fae4a4868e85b24821de688dc3b1ff96`（2026-11-09T00:53:00Z）；AC-1..9 见 §15。
 
 ## 0. 两个仓库（P / V）——Rev.2 最大的坑
 
@@ -212,6 +212,12 @@ Owner=人；截止=Rev.3 approve 前。D2 是有意的范围反转（Rev.1 §2.1
 | egm 报告落点 | §7：reviews/ 目录 + P 根清理 |
 | Action-bot 派单 | §6/§10：探针；失败回人工 @ |
 
+## 13. 风险 / 非目标 / 待定
+
+- 风险：单账号审计弱；W 无 guard；Feishu 访谈轮次多；DAG 乱序；V 构建缺 `dist`（选 sandbox 简单 CI 规避）；双契约漂移（设计文档 commit 为基线）。
+- 非目标：superagent 源码改动、工具 guard、bugfix、多 feature 并行、drift 归档自动化、独立 agent 账号。
+- 待定：V sandbox 的 repo 名/创建（D5 已确认用 sandbox）；P 设计文档编号；round-3 findings 处置。
+
 ## 14. 实施前待办（to-spec/plan 关闭）
 
 - P 根 8 个 egm 报告文件：移入 `docs/designs/reviews/` 或删除；新报告只写 `reviews/`。
@@ -220,12 +226,6 @@ Owner=人；截止=Rev.3 approve 前。D2 是有意的范围反转（Rev.1 §2.1
 - V sandbox repo 名/创建；validation profile 的 Source/prepare/policy 改动与回滚命令。
 - runbook：退役旧 §3“四卡点”/§4“五幕”，写入 S0–S8 + 切换/回滚 + 去重/重试/面板 token。
 - P/V 两份 feature-workflow 的同步节（V 绑定的版本含 superagent 节）。
-
-## 13. 风险 / 非目标 / 待定
-
-- 风险：单账号审计弱；W 无 guard；Feishu 访谈轮次多；DAG 乱序；V 构建缺 `dist`（选 sandbox 简单 CI 规避）；双契约漂移（设计文档 commit 为基线）。
-- 非目标：superagent 源码改动、工具 guard、bugfix、多 feature 并行、drift 归档自动化、独立 agent 账号。
-- 待定：V sandbox 的 repo 名/创建（D5 已确认用 sandbox）；P 设计文档编号；round-3 findings 处置。
 
 ## 15. Approve conditions（带 owner/日期；to-spec 前关闭）
 
